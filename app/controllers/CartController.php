@@ -13,12 +13,26 @@ if (!empty($cart['removed'])) {
 flash('error', 'Đã bỏ khỏi giỏ hàng vì ngừng kinh doanh hoặc
 không còn tồn tại: ' . e(implode(', ', $cart['removed'])));
 }
+$shippingMethod = in_array($_SESSION['shipping_method'] ?? '',
+['standard', 'express'], true)
+? $_SESSION['shipping_method']
+: 'standard';
+$couponCode = (string) ($_SESSION['coupon_code'] ?? '');
+$pricing = PricingService::calculate($cart['lines'], $couponCode,
+$shippingMethod);
+if ($couponCode !== '' && !empty($pricing['errors'])) {
+unset($_SESSION['coupon_code']);
+}
+
 $this->view('cart/index', [
 'pageTitle' => 'Giỏ hàng',
 'cart' => $cart,
+'pricing' => $pricing,
+'shippingMethod' => $shippingMethod,
+'couponCode' => $couponCode,
 ]);
 }
- public function add(): void
+public function add(): void
 {
 verify_csrf($_POST['csrf_token'] ?? '');
 $productId = (int) ($_POST['product_id'] ?? 0);
@@ -40,7 +54,6 @@ if ($newQty > $stock) {
 Cart::setQuantity($productId, $stock);
 $this->respond(true, 'Đã thêm vào giỏ (số lượng được điều chỉnh
 về tối đa còn lại: ' . $stock . ').');
-
 return;
 }
 Cart::add($productId, $qty);
@@ -51,6 +64,7 @@ public function update(): void
 verify_csrf($_POST['csrf_token'] ?? '');
 $productId = (int) ($_POST['product_id'] ?? 0);
 $qty = (int) ($_POST['quantity'] ?? 0);
+
 $product = Product::find($productId);
 if ($product && $product['status'] === 'active' && $qty > 0) {
 $qty = min($qty, (int) $product['stock']);
@@ -71,6 +85,37 @@ public function clear(): void
 verify_csrf($_POST['csrf_token'] ?? '');
 Cart::clear();
 $this->redirect('cart/index');
+}
+
+public function applyCoupon(): void
+{
+verify_csrf($_POST['csrf_token'] ?? '');
+$code = trim((string) ($_POST['coupon_code'] ?? ''));
+$shippingMethod = in_array($_POST['shipping_method'] ?? '',
+['standard', 'express'], true)
+? $_POST['shipping_method']
+: 'standard';
+$cart = CartService::build();
+$pricing = PricingService::calculate($cart['lines'], $code,
+$shippingMethod);
+$_SESSION['shipping_method'] = $shippingMethod;
+if ($code === '' || !empty($pricing['errors'])) {
+unset($_SESSION['coupon_code']);
+} else {
+$_SESSION['coupon_code'] = $code;
+}
+header('Content-Type: application/json; charset=utf-8');
+echo json_encode([
+'success' => empty($pricing['errors']),
+'errors' => $pricing['errors'],
+'subtotal_fmt' => format_vnd($pricing['subtotal']),
+
+'discount_fmt' => format_vnd($pricing['discount']),
+'shipping_fee' => $pricing['shipping_fee'],
+'shipping_fee_fmt' => format_vnd($pricing['shipping_fee']),
+'total_fmt' => format_vnd($pricing['total']),
+]);
+exit;
 }
 private function respond(bool $success, string $message): void
 {

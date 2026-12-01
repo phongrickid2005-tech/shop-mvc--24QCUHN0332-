@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title><?= isset($pageTitle) ? e($pageTitle) . ' - ' : '' ?>Quản trị -
 Shop Online</title>
 <link
@@ -18,7 +19,6 @@ rel="stylesheet">
 text-light text-decoration-none fw-bold fs-5 mb-4">
 Shop<span class="text-primary">Admin</span>
 </a>
-
 <ul class="nav nav-pills flex-column gap-1">
 <li class="nav-item">
 <a class="nav-link text-light" href="<?=
@@ -31,6 +31,10 @@ e(base_url('admin/category')) ?>">Danh mục</a>
 <li class="nav-item">
 <a class="nav-link text-light" href="<?=
 e(base_url('admin/product')) ?>">Sản phẩm</a>
+</li>
+<li class="nav-item">
+<a class="nav-link text-light" href="<?=
+e(base_url('admin/coupon')) ?>">Khuyến mãi</a>
 </li>
 <li class="nav-item">
 <a class="nav-link text-light" href="<?=
@@ -48,11 +52,11 @@ e(base_url('admin/user')) ?>">Người dùng</a>
 </li>
 <li class="nav-item">
 <a class="nav-link text-light" href="<?=
-
 e(base_url('admin/auth/logout')) ?>">Đăng xuất</a>
 </li>
 </ul>
 </nav>
+
 <div class="flex-grow-1 p-4">
 
 <div class="d-flex justify-content-between align-items-center mb-
