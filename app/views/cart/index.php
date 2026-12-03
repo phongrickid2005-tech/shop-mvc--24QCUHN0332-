@@ -33,14 +33,8 @@ sắm</a>.
 
 <img src="<?=
 e(product_image_url($line['image'], 'thumb')) ?>"
-alt="<?= e($line['name']) ?>"
-style="width: 64px; height: 64px;
-
-object-fit: cover;"
-class="rounded border">
-<a href="<?=
-
-e(base_url('product/detail/' . $line['product_id'])) ?>" class="text-
+alt="<?= e($line['name']) ?>"style="width: 64px; height: 64px; object-fit: cover;"class="rounded border">
+<a href="<?=e(base_url('product/detail/' . $line['product_id'])) ?>" class="text-
 decoration-none text-dark">
 
 <?= e($line['name']) ?>
@@ -101,6 +95,7 @@ sm">Xóa toàn bộ giỏ hàng</button>
 
 </form>
 </div>
+
 <div class="col-lg-4">
 <div class="card shadow-sm">
 <div class="card-body">
@@ -144,7 +139,6 @@ value="express" <?= $shippingMethod ===
 for="shipExpress">Giao nhanh (50.000 đ)</label>
 </div>
 <hr>
-
 <div class="d-flex justify-content-between small mb-1">
 <span>Tiền hàng</span><span id="sumSubtotal"><?=
 format_vnd($pricing['subtotal']) ?></span>
@@ -160,6 +154,7 @@ class="text-success">-<?= format_vnd($pricing['discount']) ?></span>
 <span>Phí vận chuyển</span>
 <span id="sumShipping"><?= $pricing['shipping_fee']
 > 0 ? format_vnd($pricing['shipping_fee']) : 'Miễn phí' ?></span>
+
 </div>
 
 <div class="d-flex justify-content-between fw-bold fs-5
@@ -168,10 +163,10 @@ border-top pt-2">
 <span>Tổng cộng</span><span id="sumTotal"
 class="text-danger"><?= format_vnd($pricing['total']) ?></span>
 </div>
-<button class="btn btn-primary w-100 mt-3" disabled
-title="Sẽ hoàn thiện ở Buổi 8">
+<a href="<?= e(base_url('checkout/index')) ?>"
+class="btn btn-primary w-100 mt-3">
 Tiến hành thanh toán
-</button>
+</a>
 </div>
 </div>
 </div>
@@ -197,10 +192,9 @@ body: formData
 })
 .then(function (res) { return res.json(); })
 .then(function (data) {
-document.getElementById('sumSubtotal').textContent =
-
-data.subtotal_fmt;
-document.getElementById('sumDiscount').textContent = '-' + data.discount_fmt;
+document.getElementById('sumSubtotal').textContent =data.subtotal_fmt;
+document.getElementById('sumDiscount').textContent = '-
+' + data.discount_fmt;
 document.getElementById('sumShipping').textContent =
 data.shipping_fee > 0 ? data.shipping_fee_fmt : 'Miễn phí';
 document.getElementById('sumTotal').textContent =
@@ -210,6 +204,7 @@ var msg = document.getElementById('couponMsg');
 if (data.success && code !== '') {
 
 msg.innerHTML = '<span class="text-success">Đã áp dụng mã ' + code.toUpperCase() + '.</span>';
+
 } else if (data.success) {
 msg.innerHTML = '';
 } else {

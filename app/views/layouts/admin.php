@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title><?= isset($pageTitle) ? e($pageTitle) . ' - ' : '' ?>Quản trị -
 Shop Online</title>
 <link
@@ -29,8 +28,13 @@ e(base_url('admin/dashboard')) ?>">Tổng quan</a>
 e(base_url('admin/category')) ?>">Danh mục</a>
 </li>
 <li class="nav-item">
+
 <a class="nav-link text-light" href="<?=
 e(base_url('admin/product')) ?>">Sản phẩm</a>
+</li>
+<li class="nav-item">
+<a class="nav-link text-light" href="<?=
+e(base_url('admin/inventory')) ?>">Tồn kho</a>
 </li>
 <li class="nav-item">
 <a class="nav-link text-light" href="<?=
@@ -56,11 +60,9 @@ e(base_url('admin/auth/logout')) ?>">Đăng xuất</a>
 </li>
 </ul>
 </nav>
-
 <div class="flex-grow-1 p-4">
 
-<div class="d-flex justify-content-between align-items-center mb-
-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
 
 <h1 class="h4 mb-0"><?= isset($pageTitle) ? e($pageTitle) : ''
 ?></h1>
@@ -81,6 +83,7 @@ dismiss="alert"></button>
 <?php endif; ?>
 <?php if ($f = flash('error')): ?>
 <div class="alert alert-danger alert-dismissible fade show"
+
 role="alert">
 <?= $f['message'] ?>
 
@@ -93,7 +96,6 @@ dismiss="alert"></button>
 </div>
 </div>
 <script
-src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.
-js"></script>
+src="https://cdn.jsdelivr.net/npm/bootstrap@5/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

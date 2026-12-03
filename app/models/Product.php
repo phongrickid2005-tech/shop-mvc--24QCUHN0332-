@@ -1,6 +1,5 @@
 <?php
 // app/models/Product.php
-
 class Product extends Model
 {
 protected static string $table = 'products';
@@ -17,17 +16,16 @@ $where = ["p.status = 'active'"];
 $params = [];
 $keyword = trim((string) ($filters['q'] ?? ''));
 if ($keyword !== '') {
-
 $where[] = '(p.name LIKE :kw1 OR p.sku LIKE :kw2 OR
 p.description LIKE :kw3)';
 $params['kw1'] = '%' . $keyword . '%';
 $params['kw2'] = '%' . $keyword . '%';
 $params['kw3'] = '%' . $keyword . '%';
 }
+
 $categoryId = (int) ($filters['category'] ?? 0);
 if ($categoryId > 0) {
 $where[] = 'p.category_id = :category_id';
-
 $params['category_id'] = $categoryId;
 }
 $brands = array_filter((array) ($filters['brand'] ?? []), fn($b) =>
@@ -45,7 +43,6 @@ if (($filters['price_from'] ?? '') !== '' &&
 is_numeric($filters['price_from'])) {
 $where[] = 'p.price >= :price_from';
 $params['price_from'] = (float) $filters['price_from'];
-
 }
 if (($filters['price_to'] ?? '') !== '' &&
 is_numeric($filters['price_to'])) {
@@ -71,6 +68,7 @@ ON pi.product_id = p.id AND pi.is_primary = 1
 WHERE {$whereSql}
 ORDER BY {$orderBy}
 LIMIT :limit OFFSET :offset";
+
 $stmt = static::db()->prepare($sql);
 foreach ($params as $key => $value) {
 $stmt->bindValue(':' . $key, $value);
@@ -92,7 +90,6 @@ return [
 public static function distinctBrands(): array
 {
 $sql = "SELECT DISTINCT brand FROM products
-
 WHERE status = 'active' AND brand IS NOT NULL AND brand !=
 ''
 ORDER BY brand ASC";
@@ -119,6 +116,7 @@ ON pi.product_id = p.id AND pi.is_primary = 1
 WHERE p.id IN (" . implode(',', $placeholders) . ')';
 $stmt = static::db()->prepare($sql);
 $stmt->execute($params);
+
 $result = [];
 foreach ($stmt->fetchAll() as $row) {
 $result[(int) $row['id']] = $row;
@@ -135,10 +133,17 @@ $params = ['sku' => $sku];
 if ($excludeId !== null) {
 $sql .= ' AND id != :id';
 $params['id'] = $excludeId;
-
 }
 $stmt = static::db()->prepare($sql);
 $stmt->execute($params);
+return ((int) $stmt->fetchColumn()) > 0;
+}
+ 
+public static function hasOrderHistory(int $productId): bool
+{
+$stmt = static::db()->prepare('SELECT COUNT(*) FROM order_items
+WHERE product_id = :id');
+$stmt->execute(['id' => $productId]);
 return ((int) $stmt->fetchColumn()) > 0;
 }
 }
